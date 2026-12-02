@@ -1,0 +1,1297 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Bear Gaming — The Vault: Level Up &amp; Earn</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#07090f; --bg2:#0b0e17; --panel:#10141f; --panel2:#141a2a; --panel3:#0d1119;
+        --line:#232a3d; --line2:#2e3852;
+        --ink:#eef1f8; --muted:#9aa4bd; --muted2:#6d7791;
+        --blue:#38b6ff; --blue-d:#1c7fd6; --violet:#9d8cff; --violet-d:#6d5ce0;
+        --gold:#ffc44d; --gold2:#ff9d2e; --green:#00d632; --red:#ff5470;
+        --disp:"Orbitron",system-ui,sans-serif; --body:"Rajdhani",system-ui,sans-serif;
+        --r-lg:18px; --r-md:12px; --r-sm:8px;
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+      button,[role="button"],select,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+      button{font-family:var(--body);cursor:pointer}
+      h1,h2,h3,.disp{font-family:var(--disp)}
+      a{color:var(--blue)}
+      ::selection{background:var(--violet-d);color:#fff}
+
+      /* ---------- background fx ---------- */
+      .bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;background:
+        radial-gradient(900px 480px at 85% -10%, rgba(109,92,224,.20), transparent 60%),
+        radial-gradient(800px 500px at -10% 30%, rgba(56,182,255,.12), transparent 60%),
+        radial-gradient(700px 500px at 50% 110%, rgba(56,182,255,.07), transparent 60%), var(--bg)}
+      .bggrid{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.35;
+        background-image:linear-gradient(rgba(56,182,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(56,182,255,.05) 1px,transparent 1px);
+        background-size:56px 56px;
+        -webkit-mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,#000 30%,transparent 75%);
+                mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,#000 30%,transparent 75%)}
+      .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 20px}
+
+      /* ---------- splash ---------- */
+      #splash{position:fixed;inset:0;z-index:200;background:radial-gradient(1000px 600px at 50% 20%,#141b31 0%,#07090f 65%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;transition:opacity .6s ease, visibility .6s}
+      #splash.gone{opacity:0;visibility:hidden}
+      .splash-logo{animation:logoIn 1s cubic-bezier(.2,.9,.3,1.2) both}
+      @keyframes logoIn{from{transform:scale(.7) translateY(24px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+      .splash-mark{width:118px;height:118px;filter:drop-shadow(0 0 34px rgba(56,182,255,.45))}
+      .splash-name{font-family:var(--disp);font-weight:900;font-size:clamp(34px,7vw,58px);letter-spacing:.14em;margin:18px 0 2px}
+      .splash-name span{color:var(--blue)}
+      .splash-tag{color:var(--muted);font-size:clamp(15px,2.6vw,19px);letter-spacing:.32em;text-transform:uppercase;font-weight:600}
+      .loadbar{width:min(340px,80vw);height:6px;background:#1a2136;border-radius:99px;margin:38px auto 10px;overflow:hidden}
+      .loadbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--violet));border-radius:99px;animation:load 1.6s ease forwards}
+      @keyframes load{to{width:100%}}
+      .loadpct{font-family:var(--disp);font-size:12px;letter-spacing:.3em;color:var(--muted)}
+      #enterBtn{margin-top:30px;opacity:0;transform:translateY(10px);transition:.4s;pointer-events:none}
+      #enterBtn.ready{opacity:1;transform:none;pointer-events:auto}
+      .splash-note{margin-top:22px;font-size:13.5px;color:var(--muted2);letter-spacing:.08em}
+
+      /* ---------- buttons ---------- */
+      .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1px solid transparent;border-radius:10px;padding:12px 26px;font-weight:700;font-size:17px;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;transition:transform .15s, box-shadow .2s, background .2s;color:var(--ink);background:var(--panel2)}
+      .btn:active{transform:scale(.97)}
+      .btn-blue{background:linear-gradient(180deg,#4cc3ff,#1c8fe8);color:#04121f;box-shadow:0 8px 28px rgba(56,182,255,.35)}
+      .btn-blue:hover{box-shadow:0 10px 34px rgba(56,182,255,.55)}
+      .btn-violet{background:linear-gradient(180deg,#b3a6ff,#7a68e8);color:#0d0a24;box-shadow:0 8px 28px rgba(157,140,255,.3)}
+      .btn-gold{background:linear-gradient(180deg,#ffd97a,#ffb02e);color:#241300;box-shadow:0 8px 28px rgba(255,196,77,.3)}
+      .btn-ghost{background:transparent;border-color:var(--line2);color:var(--ink)}
+      .btn-ghost:hover{border-color:var(--blue);color:var(--blue)}
+      .btn-green{background:var(--green);color:#03140a;box-shadow:0 8px 28px rgba(0,214,50,.28)}
+      .btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+      .btn-sm{padding:8px 18px;font-size:14.5px;min-height:2.25rem}
+
+      /* ---------- top bar ---------- */
+      header.topbar{position:sticky;top:0;z-index:60;background:rgba(7,9,15,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+      .topbar-in{display:flex;align-items:center;gap:18px;padding:10px 0}
+      .brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink)}
+      .brand svg{width:38px;height:38px;flex:none}
+      .brand b{font-family:var(--disp);font-weight:800;letter-spacing:.12em;font-size:17px;line-height:1}
+      .brand small{display:block;font-family:var(--body);font-weight:600;font-size:10.5px;letter-spacing:.34em;color:var(--muted);margin-top:3px}
+      nav.mainnav{display:flex;gap:4px;margin-left:auto}
+      nav.mainnav a{color:var(--muted);text-decoration:none;font-weight:600;letter-spacing:.05em;padding:9px 13px;border-radius:8px;font-size:16px}
+      nav.mainnav a:hover{color:var(--ink);background:var(--panel2)}
+      .balpill{display:flex;align-items:center;gap:9px;background:var(--panel2);border:1px solid var(--line2);border-radius:99px;padding:6px 14px 6px 8px;font-family:var(--disp);font-size:14px}
+      .balpill .coin{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9ad,var(--gold) 55%,var(--gold2));display:grid;place-items:center;color:#5c3a00;font-size:13px;font-weight:900}
+      .balpill small{color:var(--muted2);font-family:var(--body);font-weight:700;letter-spacing:.14em;font-size:10px}
+      @media(max-width:860px){nav.mainnav{display:none}}
+      @media(max-width:480px){.brand small{display:none}.balpill small{display:none}}
+
+      /* ---------- hero ---------- */
+      .hero{padding:56px 0 30px;display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center}
+      @media(max-width:900px){.hero{grid-template-columns:1fr;padding-top:36px}}
+      .kicker{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line2);background:var(--panel);border-radius:99px;padding:5px 14px;font-size:13px;font-weight:700;letter-spacing:.22em;color:var(--blue);text-transform:uppercase}
+      .kicker::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--blue);box-shadow:0 0 10px var(--blue);animation:pulse 1.6s infinite}
+      @keyframes pulse{50%{opacity:.35}}
+      .hero h1{font-size:clamp(38px,5.6vw,64px);font-weight:900;line-height:1.04;letter-spacing:.01em;margin:20px 0 16px;text-transform:uppercase}
+      .hero h1 .b{color:var(--blue)} .hero h1 .v{color:var(--violet)} .hero h1 .g{color:var(--gold)}
+      .hero p.lede{color:var(--muted);font-size:20px;max-width:34em;margin:0 0 26px}
+      .hero-ctas{display:flex;gap:14px;flex-wrap:wrap}
+      .hero-stats{display:flex;gap:34px;margin-top:34px;flex-wrap:wrap}
+      .hero-stats div b{font-family:var(--disp);font-size:24px;display:block}
+      .hero-stats div span{color:var(--muted2);font-size:13.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+      .preview-frame{position:relative;border:1px solid var(--line2);border-radius:var(--r-lg);overflow:hidden;background:#05070c;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(56,182,255,.06),0 0 60px rgba(109,92,224,.14)}
+      .preview-frame canvas{display:block;width:100%;height:auto}
+      .preview-tag{position:absolute;left:12px;top:12px;background:rgba(7,9,15,.78);border:1px solid var(--line2);border-radius:8px;padding:5px 11px;font-family:var(--disp);font-size:11px;letter-spacing:.22em;color:var(--blue)}
+      .preview-play{position:absolute;right:12px;bottom:12px}
+
+      /* ---------- sections ---------- */
+      section.block{padding:44px 0}
+      .sec-head{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:22px;flex-wrap:wrap}
+      .sec-head h2{font-size:clamp(24px,3.4vw,34px);font-weight:800;letter-spacing:.02em;margin:0;text-transform:uppercase}
+      .sec-head p{color:var(--muted);margin:6px 0 0;max-width:56em}
+      .eyebrow{font-size:13px;font-weight:700;letter-spacing:.3em;color:var(--violet);text-transform:uppercase;margin-bottom:8px}
+
+      /* dashboard */
+      .dash{display:grid;grid-template-columns:340px 1fr;gap:20px}
+      @media(max-width:900px){.dash{grid-template-columns:1fr}}
+      .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--r-lg);padding:22px}
+      .profile{display:flex;gap:16px;align-items:center}
+      .avatar{width:66px;height:66px;border-radius:16px;background:linear-gradient(160deg,#1d2a47,#10182c);border:1px solid var(--line2);display:grid;place-items:center;flex:none}
+      .avatar svg{width:44px;height:44px}
+      .profile h3{margin:0;font-size:19px;letter-spacing:.04em}
+      .profile p{margin:2px 0 0;color:var(--muted);font-size:15px}
+      .rank{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;letter-spacing:.18em;color:var(--gold);border:1px solid rgba(255,196,77,.4);padding:2px 9px;border-radius:99px;text-transform:uppercase}
+      .xpbar{height:9px;background:#0a0e18;border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-top:16px}
+      .xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--violet));border-radius:99px;transition:width .6s ease}
+      .xpmeta{display:flex;justify-content:space-between;color:var(--muted2);font-size:13.5px;font-weight:600;margin-top:6px}
+      .statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+      @media(max-width:700px){.statgrid{grid-template-columns:repeat(2,1fr)}}
+      .stat{background:var(--panel3);border:1px solid var(--line);border-radius:var(--r-md);padding:16px}
+      .stat span{display:block;color:var(--muted2);font-size:12.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+      .stat b{font-family:var(--disp);font-size:25px;font-weight:800}
+      .stat b.gold{color:var(--gold)} .stat b.blue{color:var(--blue)} .stat b.green{color:var(--green)} .stat b.violet{color:var(--violet)}
+      .dash-actions{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap}
+
+      /* how it works */
+      .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+      @media(max-width:980px){.steps{grid-template-columns:repeat(2,1fr)}}
+      @media(max-width:540px){.steps{grid-template-columns:1fr}}
+      .step{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px;position:relative}
+      .step .num{font-family:var(--disp);font-size:13px;font-weight:800;color:var(--blue);letter-spacing:.2em}
+      .step h3{margin:10px 0 6px;font-size:18px;letter-spacing:.03em}
+      .step p{margin:0;color:var(--muted);font-size:16px}
+      .step .ic{width:46px;height:46px;border-radius:12px;background:var(--panel2);border:1px solid var(--line2);display:grid;place-items:center;margin-bottom:6px}
+      .step .ic svg{width:24px;height:24px}
+
+      /* levels */
+      .levels{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+      @media(max-width:900px){.levels{grid-template-columns:1fr}}
+      .lvl{border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column}
+      .lvl-art{height:150px;position:relative;overflow:hidden}
+      .lvl-art canvas{width:100%;height:100%;display:block}
+      .lvl-badge{position:absolute;top:12px;left:12px;background:rgba(5,7,12,.8);border:1px solid var(--line2);padding:4px 11px;border-radius:99px;font-family:var(--disp);font-size:11px;letter-spacing:.2em}
+      .lvl-lock{position:absolute;inset:0;background:rgba(5,7,12,.66);display:grid;place-items:center;color:var(--muted);font-family:var(--disp);letter-spacing:.24em;font-size:13px}
+      .lvl-body{padding:20px;display:flex;flex-direction:column;gap:8px;flex:1}
+      .lvl-body h3{margin:0;font-size:20px;letter-spacing:.03em}
+      .lvl-body p{margin:0;color:var(--muted);font-size:16px;flex:1}
+      .lvl-meta{display:flex;gap:16px;color:var(--muted2);font-size:14px;font-weight:600;flex-wrap:wrap}
+      .lvl-meta b{color:var(--ink)}
+      .lvl-foot{display:flex;gap:10px;align-items:center;margin-top:8px}
+      .stars{color:var(--gold);letter-spacing:2px;font-size:15px}
+      .stars .off{color:#39415a}
+
+      /* achievements */
+      .badges{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+      @media(max-width:980px){.badges{grid-template-columns:repeat(3,1fr)}}
+      @media(max-width:560px){.badges{grid-template-columns:repeat(2,1fr)}}
+      .badge{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-md);padding:18px 14px;text-align:center;transition:.25s}
+      .badge .medal{width:56px;height:56px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:var(--panel3);border:1px solid var(--line2);font-size:26px}
+      .badge h4{margin:0 0 3px;font-size:15.5px;font-family:var(--disp);letter-spacing:.03em}
+      .badge p{margin:0;color:var(--muted2);font-size:13.5px;line-height:1.35}
+      .badge.locked{opacity:.45;filter:grayscale(.7)}
+      .badge.earned{border-color:rgba(255,196,77,.5);box-shadow:0 0 24px rgba(255,196,77,.10)}
+      .badge.earned .medal{border-color:rgba(255,196,77,.6);background:radial-gradient(circle at 35% 30%,#3a2f10,#191204)}
+
+      /* earnings */
+      .earn-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:20px}
+      @media(max-width:900px){.earn-grid{grid-template-columns:1fr}}
+      .balance-big{font-family:var(--disp);font-size:52px;font-weight:900;color:var(--gold);line-height:1;margin:6px 0 2px}
+      .pending-row{display:flex;justify-content:space-between;align-items:center;gap:14px;background:var(--panel3);border:1px dashed rgba(255,196,77,.45);border-radius:var(--r-md);padding:14px 16px;margin-top:16px;flex-wrap:wrap}
+      .pending-row b{font-family:var(--disp);color:var(--gold);font-size:20px}
+      .hist{list-style:none;margin:0;padding:0}
+      .hist li{display:flex;justify-content:space-between;gap:14px;padding:12px 2px;border-bottom:1px solid var(--line);align-items:baseline}
+      .hist li:last-child{border-bottom:0}
+      .hist .h-label{font-weight:600}
+      .hist .h-sub{color:var(--muted2);font-size:13.5px}
+      .hist .h-amt{font-family:var(--disp);font-weight:700;white-space:nowrap}
+      .hist .h-amt.plus{color:var(--green)} .hist .h-amt.minus{color:var(--muted)}
+      .empty-note{color:var(--muted2);padding:16px 2px;font-size:16px}
+
+      /* payout */
+      .payout{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+      @media(max-width:900px){.payout{grid-template-columns:1fr}}
+      .cashcard{background:linear-gradient(165deg,#0e2417,#08130c);border:1px solid #14532d;border-radius:var(--r-lg);padding:24px}
+      .cashcard h3{margin:0 0 4px;font-size:20px}
+      .cashcard .ca-logo{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--green);color:#03140a;font-family:var(--disp);font-weight:900;font-size:22px}
+      label.f{display:block;margin-top:16px}
+      label.f span{display:block;font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+      label.f input{width:100%;background:#0a0f0a;border:1px solid #1f3a26;color:var(--ink);border-radius:10px;padding:12px 14px;font-family:var(--body);font-size:18px;font-weight:600}
+      label.f input:focus{outline:2px solid var(--green);outline-offset:1px}
+      .demo-flag{display:inline-block;background:rgba(255,196,77,.14);border:1px solid rgba(255,196,77,.55);color:var(--gold);font-weight:700;letter-spacing:.14em;font-size:12px;padding:4px 11px;border-radius:99px;text-transform:uppercase}
+      .payout-list{list-style:none;margin:0;padding:0}
+      .payout-list li{display:flex;justify-content:space-between;padding:11px 2px;border-bottom:1px solid var(--line);gap:12px}
+      .payout-list li:last-child{border:0}
+
+      footer.site{border-top:1px solid var(--line);margin-top:30px;padding:34px 0 46px;color:var(--muted2);font-size:15px}
+      footer.site .frow{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+
+      /* ---------- game screen ---------- */
+      #gameScreen{position:fixed;inset:0;z-index:120;background:#04060a;display:none;flex-direction:column}
+      #gameScreen.open{display:flex}
+      .game-top{display:flex;align-items:center;gap:12px;padding:10px 14px;background:rgba(10,13,22,.95);border-bottom:1px solid var(--line);flex-wrap:wrap}
+      .game-top .gtitle{font-family:var(--disp);font-weight:800;letter-spacing:.1em;font-size:15px}
+      .hud{display:flex;gap:10px;margin-left:auto;flex-wrap:wrap;align-items:center}
+      .hud .chip{background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:5px 12px;font-family:var(--disp);font-size:13.5px;display:flex;gap:7px;align-items:center}
+      .hud .chip small{color:var(--muted2);font-family:var(--body);font-weight:700;letter-spacing:.1em;font-size:10.5px}
+      .hearts{color:var(--red);letter-spacing:2px;font-size:15px}
+      .hearts .off{color:#3a415c}
+      .iconbtn{background:var(--panel2);border:1px solid var(--line2);color:var(--ink);border-radius:9px;width:42px;height:42px;display:grid;place-items:center;font-size:17px}
+      .iconbtn:hover{border-color:var(--blue)}
+      .progress-track{height:6px;background:#131828;position:relative}
+      .progress-track i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--blue),var(--violet));width:0;transition:width .2s}
+      .game-stage{flex:1;display:grid;place-items:center;padding:10px;min-height:0}
+      #gameCanvas{width:min(100%,calc((100vh - 210px)*16/9));max-width:1060px;aspect-ratio:16/9;background:#05070d;border:1px solid var(--line2);border-radius:12px;box-shadow:0 24px 70px rgba(0,0,0,.6)}
+      @media(max-width:700px){#gameCanvas{width:100%}}
+      .touch-controls{display:none;gap:12px;padding:4px 14px 16px;justify-content:space-between;align-items:center}
+      body.touch .touch-controls{display:flex}
+      @media(pointer:coarse){.touch-controls{display:flex}}
+      .tc-group{display:flex;gap:12px}
+      .tc-btn{width:64px;height:64px;border-radius:50%;background:rgba(20,26,42,.85);border:1px solid var(--line2);color:var(--ink);font-size:24px;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none}
+      .tc-btn:active{background:rgba(56,182,255,.3)}
+      .tc-btn.jump{width:76px;height:76px;background:rgba(56,182,255,.18);border-color:var(--blue)}
+      .keys-hint{text-align:center;color:var(--muted2);font-size:13.5px;padding:0 14px 12px}
+      @media(pointer:coarse){.keys-hint{display:none}}
+
+      /* overlays */
+      .overlay{position:fixed;inset:0;z-index:150;background:rgba(3,4,8,.78);backdrop-filter:blur(6px);display:none;place-items:center;padding:18px}
+      .overlay.open{display:grid}
+      .modal{background:linear-gradient(180deg,#171e30,#10141f);border:1px solid var(--line2);border-radius:20px;max-width:520px;width:100%;padding:30px;position:relative;overflow:hidden;max-height:92vh;overflow-y:auto}
+      .modal::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--blue),var(--violet),var(--gold))}
+      .modal h2{margin:0 0 4px;font-size:27px;letter-spacing:.03em;text-transform:uppercase}
+      .modal .sub{color:var(--muted);margin:0 0 18px}
+      .breakdown{border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;margin-bottom:18px}
+      .breakdown div{display:flex;justify-content:space-between;padding:11px 16px;background:var(--panel3);border-bottom:1px solid var(--line);font-weight:600}
+      .breakdown div:last-child{border:0}
+      .breakdown div b{font-family:var(--disp)}
+      .breakdown div.total{background:rgba(255,196,77,.08)}
+      .breakdown div.total b{color:var(--gold)}
+      .modal-actions{display:flex;gap:12px;flex-wrap:wrap}
+      .trophy{font-size:58px;text-align:center;animation:bounceT 1s ease infinite alternate}
+      @keyframes bounceT{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-9px) rotate(3deg)}}
+      .confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+      .confetti i{position:absolute;top:-14px;width:9px;height:15px;border-radius:2px;animation:fall linear forwards}
+      @keyframes fall{to{transform:translateY(560px) rotate(620deg);opacity:.9}}
+
+      /* ad modal */
+      .adbox{border:1px solid var(--line2);border-radius:14px;overflow:hidden;margin-bottom:16px;background:#05070c}
+      .ad-art{height:190px;position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;background:radial-gradient(420px 220px at 80% 0%,rgba(157,140,255,.4),transparent 60%),radial-gradient(380px 200px at 10% 100%,rgba(56,182,255,.35),transparent 60%),linear-gradient(150deg,#131a2e,#0a0e1a)}
+      .ad-art .ad-brand{font-family:var(--disp);font-weight:900;font-size:26px;letter-spacing:.06em}
+      .ad-art p{margin:4px 0 0;color:#c6cdea;max-width:26em}
+      .ad-skip{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.55);border:1px solid var(--line2);color:#fff;border-radius:8px;padding:5px 12px;font-size:13.5px;font-weight:700}
+      .ad-progress{height:6px;background:#1a2136}
+      .ad-progress i{display:block;height:100%;width:0;background:var(--gold)}
+      .ad-label{font-size:11.5px;letter-spacing:.26em;color:var(--muted2);font-weight:700;padding:8px 14px 0;text-transform:uppercase}
+
+      .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);opacity:0;visibility:hidden;z-index:300;background:#141b2e;border:1px solid var(--gold);color:var(--ink);border-radius:12px;padding:13px 20px;font-weight:700;box-shadow:0 16px 44px rgba(0,0,0,.5);transition:transform .35s cubic-bezier(.2,.9,.3,1.2),opacity .3s,visibility .3s;max-width:92vw;text-align:center}
+      .toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
+      .toast .t-gold{color:var(--gold)}
+
+      @media(max-width:900px){#whyGrid{grid-template-columns:1fr 1fr !important}}
+      @media(max-width:540px){#whyGrid{grid-template-columns:1fr !important}}
+      @media (prefers-reduced-motion: reduce){
+        *,*::before,*::after{animation-duration:.001s !important;transition-duration:.001s !important}
+        html{scroll-behavior:auto}
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bgfx"></div>
+    <div class="bggrid"></div>
+
+    <!-- ============ SPLASH ============ -->
+    <div id="splash" role="dialog" aria-label="Bear Gaming intro">
+      <div class="splash-logo">
+        <svg class="splash-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <polygon points="12,3 25,5 23,18 9,16" fill="#9d8cff"/>
+          <polygon points="52,3 39,5 41,18 55,16" fill="#9d8cff"/>
+          <polygon points="32,7 52,15 57,32 47,53 32,61 17,53 7,32 12,15" fill="#1d2a47" stroke="#38b6ff" stroke-width="2"/>
+          <polygon points="23,36 41,36 39,47 32,51 25,47" fill="#38b6ff" opacity=".9"/>
+          <polygon points="28,41 36,41 32,46" fill="#07090f"/>
+          <circle cx="22" cy="27" r="2.7" fill="#38b6ff"/>
+          <circle cx="42" cy="27" r="2.7" fill="#38b6ff"/>
+        </svg>
+        <div class="splash-name">BEAR<span>GAMING</span></div>
+        <div class="splash-tag">The Vault · Level Up &amp; Earn</div>
+      </div>
+      <div class="loadbar"><i></i></div>
+      <div class="loadpct" id="loadPct">LOADING 0%</div>
+      <button class="btn btn-blue" id="enterBtn" type="button">Enter Game</button>
+      <p class="splash-note">A concept prototype by Bear Stevens · All balances &amp; payouts are DEMO ONLY</p>
+    </div>
+
+    <!-- ============ TOP BAR ============ -->
+    <header class="topbar">
+      <div class="wrap topbar-in">
+        <a class="brand" href="#top" aria-label="Bear Gaming home">
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <polygon points="12,3 25,5 23,18 9,16" fill="#9d8cff"/>
+            <polygon points="52,3 39,5 41,18 55,16" fill="#9d8cff"/>
+            <polygon points="32,7 52,15 57,32 47,53 32,61 17,53 7,32 12,15" fill="#1d2a47" stroke="#38b6ff" stroke-width="2"/>
+            <polygon points="23,36 41,36 39,47 32,51 25,47" fill="#38b6ff" opacity=".9"/>
+            <polygon points="28,41 36,41 32,46" fill="#07090f"/>
+            <circle cx="22" cy="27" r="2.7" fill="#38b6ff"/>
+            <circle cx="42" cy="27" r="2.7" fill="#38b6ff"/>
+          </svg>
+          <span><b>BEAR GAMING</b><small>THE VAULT</small></span>
+        </a>
+        <nav class="mainnav" aria-label="Main">
+          <a href="#dashboard">Dashboard</a>
+          <a href="#how">How It Works</a>
+          <a href="#levels">Levels</a>
+          <a href="#earnings">Earnings</a>
+          <a href="#payout">Payout</a>
+        </nav>
+        <div class="balpill" title="Demo balance"><span class="coin">$</span><span id="navBalance">$0.00</span><small>DEMO</small></div>
+      </div>
+    </header>
+
+    <main class="wrap" id="top">
+      <!-- ============ HERO ============ -->
+      <section class="hero">
+        <div>
+          <span class="kicker">Original game · Real rewards concept</span>
+          <h1>Play the vault.<br /><span class="b">Level up.</span><br /><span class="g">Earn rewards.</span></h1>
+          <p class="lede">Bear Gaming is building a new kind of mobile gaming company — original games where skill actually pays. Run the Vault, crack its gates, collect energy crystals, and watch your reward balance climb with every level you clear.</p>
+          <div class="hero-ctas">
+            <button class="btn btn-blue" type="button" data-play="next">▶ Play Now</button>
+            <a class="btn btn-ghost" href="#how">How Rewards Work</a>
+          </div>
+          <div class="hero-stats">
+            <div><b>3</b><span>Vault Levels</span></div>
+            <div><b id="statCrystals">0</b><span>Crystals Banked</span></div>
+            <div><b id="statEarned">$0.00</b><span>Demo Earned</span></div>
+          </div>
+        </div>
+        <div class="preview-frame">
+          <canvas id="previewCanvas" width="960" height="540" aria-label="Animated preview of The Vault gameplay"></canvas>
+          <span class="preview-tag">LIVE PREVIEW · LEVEL 1</span>
+          <button class="btn btn-violet btn-sm preview-play" type="button" data-play="1">Play Level 1</button>
+        </div>
+      </section>
+
+      <!-- ============ DASHBOARD ============ -->
+      <section class="block" id="dashboard">
+        <div class="sec-head">
+          <div>
+            <div class="eyebrow">Player Dashboard</div>
+            <h2>Welcome back, Runner</h2>
+          </div>
+          <span class="demo-flag">Demo account · No real money</span>
+        </div>
+        <div class="dash">
+          <div class="card">
+            <div class="profile">
+              <div class="avatar">
+                <svg viewBox="0 0 64 64" aria-hidden="true">
+                  <polygon points="12,3 25,5 23,18 9,16" fill="#9d8cff"/>
+                  <polygon points="52,3 39,5 41,18 55,16" fill="#9d8cff"/>
+                  <polygon points="32,7 52,15 57,32 47,53 32,61 17,53 7,32 12,15" fill="#10182c" stroke="#38b6ff" stroke-width="2"/>
+                  <polygon points="23,36 41,36 39,47 32,51 25,47" fill="#38b6ff" opacity=".9"/>
+                  <polygon points="28,41 36,41 32,46" fill="#07090f"/>
+                  <circle cx="22" cy="27" r="2.7" fill="#38b6ff"/>
+                  <circle cx="42" cy="27" r="2.7" fill="#38b6ff"/>
+                </svg>
+              </div>
+              <div>
+                <h3>BearRunner_01</h3>
+                <p>Vault Runner · Joined the beta</p>
+                <span class="rank" id="rankLabel">Rookie Runner</span>
+              </div>
+            </div>
+            <div class="xpbar"><i id="xpFill" style="width:4%"></i></div>
+            <div class="xpmeta"><span id="xpLabel">0 XP</span><span id="xpNext">Next rank at 500 XP</span></div>
+            <div class="dash-actions">
+              <button class="btn btn-blue" type="button" data-play="next">▶ Play Now</button>
+              <a class="btn btn-ghost" href="#payout">Cash Out Demo</a>
+            </div>
+          </div>
+          <div class="card">
+            <div class="statgrid">
+              <div class="stat"><span>Current Level</span><b class="blue" id="statLevel">1</b></div>
+              <div class="stat"><span>Total Points</span><b id="statPoints">0</b></div>
+              <div class="stat"><span>Demo Earnings</span><b class="gold" id="statBalance">$0.00</b></div>
+              <div class="stat"><span>Levels Cleared</span><b class="violet" id="statCleared">0 / 3</b></div>
+            </div>
+            <div class="pending-row">
+              <div>Pending demo rewards<br /><b id="statPending">$0.00</b></div>
+              <button class="btn btn-gold btn-sm" type="button" id="claimPendingBtn">Claim via Demo Ad</button>
+            </div>
+            <p style="color:var(--muted2);margin:14px 0 0;font-size:15px">Rewards land in <b style="color:var(--gold)">Pending</b> when you clear a level. Watch the short demo ad at the checkpoint to move them into your spendable demo balance.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ HOW IT WORKS ============ -->
+      <section class="block" id="how">
+        <div class="sec-head">
+          <div>
+            <div class="eyebrow">The Reward Loop</div>
+            <h2>How the reward system works</h2>
+            <p>Four steps between you and the payout screen. Every figure in this prototype is simulated — it demonstrates the model Bear Gaming is built on.</p>
+          </div>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#38b6ff" stroke-width="2"><polygon points="6 3 20 12 6 21" fill="#38b6ff" stroke="none"/></svg></div>
+            <div class="num">STEP 01</div>
+            <h3>Play &amp; Progress</h3>
+            <p>Run, jump and dodge through each Vault level. Grab energy crystals and vault shards to raise your score.</p>
+          </div>
+          <div class="step">
+            <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#9d8cff" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></div>
+            <div class="num">STEP 02</div>
+            <h3>Clear the Level</h3>
+            <p>Collect every vault shard to unlock the exit gate. Finishing converts your score into a demo reward.</p>
+          </div>
+          <div class="step">
+            <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#ffc44d" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><polygon points="10 9 15 12 10 15" fill="#ffc44d" stroke="none"/></svg></div>
+            <div class="num">STEP 03</div>
+            <h3>Watch the Checkpoint Ad</h3>
+            <p>A short sponsored message at the reward checkpoint releases your pending reward into your balance.</p>
+          </div>
+          <div class="step">
+            <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#00d632" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 2.9 6 1.6 6 4.1 0 1.3-1.3 2.2-3 2.2-1.3 0-2.4-.5-3-1.5"/></svg></div>
+            <div class="num">STEP 04</div>
+            <h3>Cash Out (Demo)</h3>
+            <p>Eligible balances pay out via Cash App in the full product. Here it is simulated end-to-end — no real transaction takes place.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ LEVELS ============ -->
+      <section class="block" id="levels">
+        <div class="sec-head">
+          <div>
+            <div class="eyebrow">Game Progression</div>
+            <h2>Choose your vault</h2>
+            <p>Three hand-built levels, three different worlds. Each one is faster, higher and meaner than the last. Clear a level to unlock the next.</p>
+          </div>
+        </div>
+        <div class="levels" id="levelCards"></div>
+      </section>
+
+      <!-- ============ ACHIEVEMENTS ============ -->
+      <section class="block" id="achievements">
+        <div class="sec-head">
+          <div>
+            <div class="eyebrow">Achievements</div>
+            <h2>Runner badges</h2>
+          </div>
+        </div>
+        <div class="badges" id="badgeGrid"></div>
+      </section>
+
+      <!-- ============ EARNINGS ============ -->
+      <section class="block" id="earnings">
+        <div class="sec-head">
+          <div>
+            <div class="eyebrow">Earnings Dashboard</div>
+            <h2>Your demo earnings</h2>
+          </div>
+          <span class="demo-flag">Simulated balance · Demo only</span>
+        </div>
+        <div class="earn-grid">
+          <div class="card">
+            <span style="color:var(--muted2);font-weight:700;letter-spacing:.16em;font-size:13px;text-transform:uppercase">Total demo balance</span>
+            <div class="balance-big" id="earnBalance">$0.00</div>
+            <p style="color:var(--muted);margin:0">Lifetime demo earned: <b id="earnLifetime" style="color:var(--ink)">$0.00</b> · Levels completed: <b id="earnLevels" style="color:var(--ink)">0</b></p>
+            <div class="pending-row">
+              <div>Pending demo rewards<br /><b id="earnPending">$0.00</b></div>
+              <button class="btn btn-gold btn-sm" type="button" id="claimPendingBtn2">Claim via Demo Ad</button>
+            </div>
+            <div class="dash-actions">
+              <a class="btn btn-green" href="#payout">Request Demo Payout</a>
+              <button class="btn btn-ghost" type="button" data-play="next">Earn More</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3 style="margin:0 0 6px;font-size:19px;letter-spacing:.03em">Reward history</h3>
+            <ul class="hist" id="historyList"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PAYOUT ============ -->
+      <section class="block" id="payout">
+        <div class="sec-head">
+          <div>
+            <div class="eyebrow">Cash App Payout · Demo</div>
+            <h2>Cash out your demo balance</h2>
+            <p>In the live product, eligible rewards are sent to your Cash App. This screen simulates the full flow — <b>no real money moves and no real transaction takes place.</b></p>
+          </div>
+        </div>
+        <div class="payout">
+          <div class="cashcard">
+            <div style="display:flex;align-items:center;gap:12px">
+              <span class="ca-logo">$</span>
+              <div>
+                <h3>Cash App Payout</h3>
+                <span class="demo-flag">Demo only</span>
+              </div>
+            </div>
+            <form id="payoutForm">
+              <label class="f"><span>Your $Cashtag (demo)</span>
+                <input id="cashtag" type="text" placeholder="$YourCashtag" autocomplete="off" maxlength="24" />
+              </label>
+              <label class="f"><span>Amount (USD demo)</span>
+                <input id="payoutAmount" type="number" min="1" step="0.01" placeholder="5.00" />
+              </label>
+              <p style="color:#8fb996;font-size:14.5px;margin:14px 0">Minimum demo payout $5.00 · Available balance: <b id="payoutAvail" style="color:#fff">$0.00</b></p>
+              <button class="btn btn-green" type="submit" style="width:100%">Request Demo Payout</button>
+              <p id="payoutMsg" style="margin:12px 0 0;font-size:15px;min-height:1.2em"></p>
+            </form>
+          </div>
+          <div class="card">
+            <h3 style="margin:0 0 6px;font-size:19px;letter-spacing:.03em">Payout history</h3>
+            <ul class="payout-list" id="payoutList"></ul>
+            <p style="color:var(--muted2);font-size:14.5px;margin:14px 0 0">Every payout on this page is a simulation for demonstration to the Bear Gaming board. Real payouts in the shipped product require a verified account and eligible earnings.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ WHY / VISION ============ -->
+      <section class="block">
+        <div class="sec-head">
+          <div>
+            <div class="eyebrow">The Bear Gaming Vision</div>
+            <h2>Why players stay</h2>
+            <p>Founded by Bear Stevens, Bear Gaming challenges the old mobile model: no pay-to-win walls, no dead-end points. Skill, progress and attention are worth something — and the game proves it every level.</p>
+          </div>
+        </div>
+        <div class="steps" style="grid-template-columns:repeat(3,1fr)" id="whyGrid">
+          <div class="step"><div class="num">01</div><h3>Original, hand-built levels</h3><p>Every Vault is designed, not generated — new worlds, new hazards, new routes to master.</p></div>
+          <div class="step"><div class="num">02</div><h3>Rewards you can see</h3><p>Your balance, pending rewards and full history are always one tap away. No mystery points.</p></div>
+          <div class="step"><div class="num">03</div><h3>Ads with a purpose</h3><p>One short ad at the checkpoint — never mid-jump, never forced — and it directly funds your reward.</p></div>
+        </div>
+      </section>
+
+      <footer class="site">
+        <div class="frow">
+          <div><b style="color:var(--ink);font-family:var(--disp);letter-spacing:.1em">BEAR GAMING</b> · Founded by Bear Stevens</div>
+          <div>Prototype build · All balances, rewards &amp; payouts are <b style="color:var(--gold)">DEMO ONLY</b> — no real money is earned or paid.</div>
+        </div>
+      <p class="visit-note" style="text-align:center;font-size:.72rem;color:#8E97A8;margin:1rem 0 0;">We count visits to this page so we know when it's been viewed.</p></footer>
+    </main>
+
+    <!-- ============ GAME SCREEN ============ -->
+    <div id="gameScreen" role="dialog" aria-label="The Vault game">
+      <div class="game-top">
+        <button class="iconbtn" id="quitBtn" type="button" aria-label="Quit to dashboard">✕</button>
+        <span class="gtitle" id="gameTitle">LEVEL 1 · NEON GRID</span>
+        <div class="hud">
+          <span class="chip"><small>SCORE</small><span id="hudScore">0</span></span>
+          <span class="chip"><small>◆</small><span id="hudCrystals">0</span></span>
+          <span class="chip"><small>SHARDS</small><span id="hudShards">0/3</span></span>
+          <span class="chip"><small>TIME</small><span id="hudTime">0:00</span></span>
+          <span class="chip hearts" id="hudHearts">♥♥♥</span>
+          <button class="iconbtn" id="soundBtn" type="button" aria-label="Toggle sound">♪</button>
+          <button class="iconbtn" id="restartBtn" type="button" aria-label="Restart level">↻</button>
+          <button class="iconbtn" id="pauseBtn" type="button" aria-label="Pause game">❚❚</button>
+        </div>
+      </div>
+      <div class="progress-track"><i id="levelProgress"></i></div>
+      <div class="game-stage">
+        <canvas id="gameCanvas" width="960" height="540"></canvas>
+      </div>
+      <div class="keys-hint">Move: ← → or A / D · Jump: ↑ / W / Space · Pause: P · Restart: R</div>
+      <div class="touch-controls">
+        <div class="tc-group">
+          <button class="tc-btn" id="tcLeft" type="button" aria-label="Move left">◀</button>
+          <button class="tc-btn" id="tcRight" type="button" aria-label="Move right">▶</button>
+        </div>
+        <button class="tc-btn jump" id="tcJump" type="button" aria-label="Jump">▲</button>
+      </div>
+    </div>
+
+    <!-- ============ PAUSE OVERLAY ============ -->
+    <div class="overlay" id="pauseOverlay">
+      <div class="modal" style="text-align:center">
+        <h2>Paused</h2>
+        <p class="sub">The Vault waits for no one. Well — just this once.</p>
+        <div class="modal-actions" style="justify-content:center">
+          <button class="btn btn-blue" id="resumeBtn" type="button">Resume</button>
+          <button class="btn btn-ghost" id="pauseRestartBtn" type="button">Restart Level</button>
+          <button class="btn btn-ghost" id="pauseQuitBtn" type="button">Quit</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ LEVEL COMPLETE ============ -->
+    <div class="overlay" id="completeOverlay">
+      <div class="modal">
+        <div class="confetti" id="confettiBox"></div>
+        <div class="trophy">🏆</div>
+        <h2 style="text-align:center" id="completeTitle">Level Complete</h2>
+        <p class="sub" style="text-align:center" id="completeSub">The Vault cracks open.</p>
+        <div class="breakdown" id="completeBreakdown"></div>
+        <div class="modal-actions" style="justify-content:center">
+          <button class="btn btn-gold" id="toAdBtn" type="button">Continue to Reward →</button>
+          <button class="btn btn-ghost" id="replayBtn" type="button">Replay</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ GAME OVER ============ -->
+    <div class="overlay" id="overOverlay">
+      <div class="modal" style="text-align:center">
+        <div class="trophy">💥</div>
+        <h2>Run Ended</h2>
+        <p class="sub" id="overSub">The Vault keeps your crystals this time.</p>
+        <div class="modal-actions" style="justify-content:center">
+          <button class="btn btn-blue" id="retryBtn" type="button">Try Again</button>
+          <button class="btn btn-ghost" id="overQuitBtn" type="button">Dashboard</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ AD CHECKPOINT ============ -->
+    <div class="overlay" id="adOverlay">
+      <div class="modal">
+        <span class="demo-flag">Advertisement checkpoint · Simulated</span>
+        <h2 style="margin-top:12px">Your reward is sponsored</h2>
+        <p class="sub">Watch this short demo ad to release your pending reward into your balance.</p>
+        <div class="adbox">
+          <div class="ad-label">Demo Ad · Bear Gaming Partner</div>
+          <div class="ad-art">
+            <button class="ad-skip" id="adSkip" type="button" disabled>Ad ends in 5s</button>
+            <div class="ad-brand">NOVA COLA ⚡</div>
+            <p>Zero sugar. Pure voltage. The official drink of Vault Runners everywhere. <i>(Fictional sponsor, shown for demonstration.)</i></p>
+          </div>
+          <div class="ad-progress"><i id="adBar"></i></div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-gold" id="claimAdBtn" type="button" disabled>Claim Reward</button>
+          <button class="btn btn-ghost" id="skipAdBtn" type="button">Skip — keep it pending</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ PAYOUT CONFIRM ============ -->
+    <div class="overlay" id="payoutOverlay">
+      <div class="modal" style="text-align:center">
+        <div class="trophy">💸</div>
+        <h2>Demo Payout Sent</h2>
+        <p class="sub" id="payoutConfirmText">—</p>
+        <p><span class="demo-flag">Demo only · No real transaction took place</span></p>
+        <div class="modal-actions" style="justify-content:center">
+          <button class="btn btn-green" id="payoutDoneBtn" type="button">Done</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+    "use strict";
+    /* ================= STATE (in-memory demo session) ================= */
+    var $ = function(id){ return document.getElementById(id); };
+    var money = function(n){ return "$" + n.toFixed(2); };
+    var esc = function(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); };
+    var now = function(){ var d=new Date(); return d.toLocaleDateString(undefined,{month:"short",day:"numeric"}) + " · " + d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}); };
+
+    var P = {
+      points: 0, balance: 0, pending: 0, lifetime: 0,
+      crystals: 0, xp: 0,
+      unlocked: 1,
+      best: {},            // level -> best score
+      stars: {},           // level -> stars earned
+      history: [],         // {label, sub, amt, cls}
+      payouts: [],         // {tag, amt, when}
+      badges: {}
+    };
+
+    var BADGES = [
+      { id:"first",  icon:"🥇", name:"First Crack",    desc:"Clear your first Vault level" },
+      { id:"gems25", icon:"💎", name:"Crystal Hunter", desc:"Bank 25 energy crystals" },
+      { id:"rich",   icon:"💰", name:"Reward Ready",   desc:"Hold a $5.00 demo balance" },
+      { id:"flaw",   icon:"🛡️", name:"Untouchable",    desc:"Clear a level without losing a heart" },
+      { id:"master", icon:"👑", name:"Vault Master",   desc:"Clear all three Vault levels" }
+    ];
+    var RANKS = [ [0,"Rookie Runner"], [500,"Vault Runner"], [1500,"Shard Hunter"], [3000,"Vault Breaker"], [6000,"Vault Legend"] ];
+
+    /* ================= LEVEL DATA ================= */
+    var T = 48; // tile px
+    function L(name, sub, env, sky, far, plat, platTop, accent, widthTiles, solids, crystals, shards, spikes, drones, doorX, par){
+      return { name:name, sub:sub, env:env, sky:sky, far:far, plat:plat, platTop:platTop, accent:accent,
+               w:widthTiles*T, solids:solids, crystals:crystals, shards:shards, spikes:spikes, drones:drones,
+               door:{ x:doorX*T, y:9*T }, par:par };
+    }
+    function S(x,y,w,h){ return {x:x*T,y:y*T,w:w*T,h:h*T}; }
+    function C(x,y){ return {x:x*T+14,y:y*T+10,taken:false,ph:Math.random()*6.28}; }
+    function SH(x,y){ return {x:x*T+8,y:y*T+2,taken:false,ph:Math.random()*6.28}; }
+    function SP(x,y,n){ return {x:x*T,y:y*T,w:n*T}; }
+    function DR(x,y,min,max,sp){ return {x:x*T,y:y*T,min:min*T,max:max*T,dir:1,sp:sp}; }
+
+    var LEVELS = [
+      L("Neon Grid","Sector 01 · Training Vault","NEON GRID",
+        ["#070b18","#0a1230"], "#101b3f", "#131c33", "#38b6ff", "#38b6ff", 46,
+        [ S(0,10,10,3), S(11,10,7,3), S(19,10,9,3), S(30,10,6,3), S(38,10,8,3),
+          S(4,7,3,1), S(13,7,3,1), S(21,6,3,1), S(25,8,2,1), S(32,7,3,1), S(40,7,3,1), S(43,4,3,1) ],
+        [ C(5,6),C(6,6),C(14,6),C(22,5),C(26,7),C(33,6),C(41,6),C(44,3),C(16,9),C(36,9) ],
+        [ SH(6,6), SH(22,5), SH(41,6) ],
+        [ SP(15,10,2) ],
+        [ DR(24,9,22.5,27,1.1) ],
+        44, 75),
+      L("Violet Depths","Sector 02 · The Sunken Archive","VIOLET DEPTHS",
+        ["#0b0618","#170b33"], "#1d1145", "#1a1433", "#9d8cff", "#9d8cff", 54,
+        [ S(0,10,7,3), S(9,10,6,3), S(17,10,5,3), S(25,10,7,3), S(34,10,5,3), S(42,10,5,3), S(49,10,5,3),
+          S(3,7,3,1), S(10,6,3,1), S(15,8,2,1), S(19,6,3,1), S(27,7,3,1), S(31,5,2,1), S(36,7,3,1), S(40,5,3,1), S(45,7,3,1), S(50,6,3,1) ],
+        [ C(4,6),C(11,5),C(20,5),C(28,6),C(31.2,4),C(37,6),C(41,4),C(46,6),C(51,5),C(13,9),C(29,9),C(47,9) ],
+        [ SH(4,6), SH(31,4), SH(51,5) ],
+        [ SP(11,10,2), SP(27,10,2), SP(44,10,2) ],
+        [ DR(19,9,18,21.5,1.5), DR(38,9,35.5,39.5,1.7) ],
+        52, 95),
+      L("The Core Chamber","Sector 03 · Final Vault","CORE CHAMBER",
+        ["#12060d","#2a0a18"], "#33101f", "#241019", "#ff5470", "#ffc44d", 62,
+        [ S(0,10,6,3), S(8,10,5,3), S(16,10,5,3), S(24,10,5,3), S(32,10,5,3), S(40,10,5,3), S(48,10,5,3), S(56,10,6,3),
+          S(2,7,2,1), S(6,5,2,1), S(11,7,2,1), S(14,5,2,1), S(19,7,2,1), S(22,5,2,1), S(27,7,2,1), S(30,4,2,1), S(35,7,2,1), S(38,5,2,1), S(43,7,2,1), S(46,4,2,1), S(51,7,2,1), S(54,5,2,1), S(58,7,3,1) ],
+        [ C(2.2,6),C(6.2,4),C(14.2,4),C(22.2,4),C(30.2,3),C(38.2,4),C(46.2,3),C(54.2,4),C(10,9),C(26,9),C(42,9),C(52,9),C(59,6) ],
+        [ SH(6,4), SH(30,3), SH(46,3), SH(59,6) ],
+        [ SP(9,10,2), SP(18,10,2), SP(26,10,2), SP(35,10,2), SP(43,10,2), SP(50,10,2) ],
+        [ DR(12,9,10,14,1.9), DR(28,9,26,30.5,2.1), DR(44,9,42,46.5,2.3), DR(53,9,50,55,2.0) ],
+        60, 120)
+    ];
+
+    /* ================= SOUND (tiny synth) ================= */
+    var AC = null, soundOn = true;
+    function beep(freq, dur, type, vol, slide){
+      if(!soundOn) return;
+      try{
+        if(!AC) AC = new (window.AudioContext||window.webkitAudioContext)();
+        if(AC.state === "suspended") AC.resume();
+        var o = AC.createOscillator(), g = AC.createGain();
+        o.type = type||"square"; o.frequency.setValueAtTime(freq, AC.currentTime);
+        if(slide) o.frequency.exponentialRampToValueAtTime(slide, AC.currentTime + dur);
+        g.gain.setValueAtTime(vol||0.05, AC.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + dur);
+        o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + dur);
+      }catch(e){}
+    }
+    var sfx = {
+      jump:  function(){ beep(300,.14,"square",.04,560); },
+      gem:   function(){ beep(880,.1,"sine",.06,1320); },
+      shard: function(){ beep(660,.22,"sine",.07,1320); setTimeout(function(){beep(990,.2,"sine",.06,1560);},70); },
+      hurt:  function(){ beep(220,.25,"sawtooth",.06,70); },
+      win:   function(){ [523,659,784,1046].forEach(function(f,i){ setTimeout(function(){beep(f,.22,"triangle",.07);}, i*110); }); },
+      click: function(){ beep(520,.05,"square",.03); }
+    };
+
+    /* ================= TOAST ================= */
+    var toastTimer = null;
+    function toast(html){
+      var t = $("toast"); t.innerHTML = html; t.classList.add("show");
+      clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3400);
+    }
+
+    /* ================= UI RENDER ================= */
+    function rankFor(xp){ var r = RANKS[0], next = null;
+      for(var i=0;i<RANKS.length;i++){ if(xp>=RANKS[i][0]){ r=RANKS[i]; next=RANKS[i+1]||null; } }
+      return { name:r[1], floor:r[0], next:next };
+    }
+    function addHistory(label, sub, amt, cls){
+      P.history.unshift({ label:label, sub:sub, amt:amt, cls:cls||"plus" });
+      renderAll();
+    }
+    function unlockBadge(id){
+      if(P.badges[id]) return;
+      P.badges[id] = true;
+      var b = BADGES.filter(function(x){return x.id===id;})[0];
+      if(b) toast("🏅 Badge earned — <span class='t-gold'>" + b.name + "</span>");
+      renderBadges();
+    }
+    function checkBadges(){
+      if(P.stars[1]) unlockBadge("first");
+      if(P.crystals >= 25) unlockBadge("gems25");
+      if(P.balance >= 5) unlockBadge("rich");
+      if(Object.keys(P.stars).length >= 3) unlockBadge("master");
+    }
+    function renderBadges(){
+      $("badgeGrid").innerHTML = BADGES.map(function(b){
+        var got = !!P.badges[b.id];
+        return '<div class="badge ' + (got?"earned":"locked") + '"><div class="medal">' + b.icon + '</div><h4>' + b.name + '</h4><p>' + b.desc + (got?" · <b style='color:var(--gold)'>Earned</b>":"") + '</p></div>';
+      }).join("");
+    }
+    function renderLevels(){
+      $("levelCards").innerHTML = LEVELS.map(function(lv, i){
+        var n = i+1, locked = n > P.unlocked, best = P.best[n], st = P.stars[n]||0;
+        var stars = [1,2,3].map(function(s){ return '<span class="' + (s<=st?"":"off") + '">★</span>'; }).join("");
+        return '<article class="lvl">' +
+          '<div class="lvl-art"><canvas width="480" height="300" data-art="' + i + '"></canvas>' +
+          '<span class="lvl-badge" style="color:' + lv.accent + '">LEVEL ' + n + '</span>' +
+          (locked ? '<div class="lvl-lock">🔒 LOCKED</div>' : '') + '</div>' +
+          '<div class="lvl-body"><h3>' + lv.name + '</h3><p>' + lv.sub + '. ' +
+            (n===1 ? "Learn the ropes: light hazards, generous platforms, three shards to find." :
+             n===2 ? "Deeper, darker, faster. Patrol drones guard the archive routes." :
+                     "The final vault. Tight jumps, four shards, drones everywhere. For legends.") + '</p>' +
+          '<div class="lvl-meta"><span>Shards <b>' + lv.shards.length + '</b></span><span>Crystals <b>' + lv.crystals.length + '</b></span><span>Par <b>' + lv.par + 's</b></span>' +
+          (best ? '<span>Best <b>' + best + '</b></span>' : '') + '</div>' +
+          '<div class="lvl-foot"><button class="btn ' + (locked?"btn-ghost":"btn-blue") + ' btn-sm" type="button" data-play="' + n + '"' + (locked?" disabled":"") + '>' + (locked?"Locked":"▶ Play") + '</button>' +
+          '<span class="stars">' + stars + '</span></div></div></article>';
+      }).join("");
+      // paint level art thumbnails
+      var arts = document.querySelectorAll("canvas[data-art]");
+      for(var k=0;k<arts.length;k++){ paintArt(arts[k], LEVELS[+arts[k].getAttribute("data-art")]); }
+      bindPlayButtons();
+    }
+    function renderAll(){
+      $("navBalance").textContent = money(P.balance);
+      $("statCrystals").textContent = P.crystals;
+      $("statEarned").textContent = money(P.lifetime);
+      $("statLevel").textContent = Math.min(P.unlocked, 3);
+      $("statPoints").textContent = P.points.toLocaleString();
+      $("statBalance").textContent = money(P.balance);
+      $("statCleared").textContent = Object.keys(P.stars).length + " / 3";
+      $("statPending").textContent = money(P.pending);
+      $("earnBalance").textContent = money(P.balance);
+      $("earnLifetime").textContent = money(P.lifetime);
+      $("earnLevels").textContent = Object.keys(P.stars).length;
+      $("earnPending").textContent = money(P.pending);
+      $("payoutAvail").textContent = money(P.balance);
+      var rk = rankFor(P.xp);
+      $("rankLabel").textContent = rk.name;
+      $("xpLabel").textContent = P.xp + " XP · " + rk.name;
+      if(rk.next){ var pct = Math.min(100, Math.round((P.xp-rk.floor)/(rk.next[0]-rk.floor)*100));
+        $("xpFill").style.width = Math.max(4,pct) + "%"; $("xpNext").textContent = "Next rank at " + rk.next[0] + " XP";
+      } else { $("xpFill").style.width = "100%"; $("xpNext").textContent = "Max rank reached"; }
+      var claimDisabled = P.pending <= 0;
+      $("claimPendingBtn").disabled = claimDisabled; $("claimPendingBtn2").disabled = claimDisabled;
+      $("historyList").innerHTML = P.history.length ? P.history.map(function(h){
+        return '<li><div><div class="h-label">' + esc(h.label) + '</div><div class="h-sub">' + esc(h.sub) + '</div></div>' +
+               '<span class="h-amt ' + h.cls + '">' + (h.cls==="plus"?"+":"−") + money(Math.abs(h.amt)).slice(0) + '</span></li>';
+      }).join("") : '<li class="empty-note" style="border:0">No rewards yet — clear Level 1 to earn your first demo reward.</li>';
+      $("payoutList").innerHTML = P.payouts.length ? P.payouts.map(function(p){
+        return '<li><div><b>' + esc(p.tag) + '</b><div style="color:var(--muted2);font-size:13.5px">' + esc(p.when) + ' · DEMO</div></div><b style="font-family:var(--disp)">' + money(p.amt) + '</b></li>';
+      }).join("") : '<li class="empty-note" style="border:0">No demo payouts yet. Reach a $5.00 balance to try the payout flow.</li>';
+      renderLevels(); renderBadges(); checkBadges();
+    }
+
+    /* static level-art thumbnail painter */
+    function paintArt(cv, lv){
+      var c = cv.getContext("2d"), W = cv.width, H = cv.height, sc = 6.2;
+      var g = c.createLinearGradient(0,0,0,H); g.addColorStop(0,lv.sky[1]); g.addColorStop(1,lv.sky[0]);
+      c.fillStyle = g; c.fillRect(0,0,W,H);
+      c.fillStyle = lv.far;
+      for(var i=0;i<9;i++){ var bw = 26+((i*53)%40), bh = 60+((i*97)%130); c.fillRect(i*56+6, H-40-bh, bw, bh); }
+      lv.solids.forEach(function(s){ c.fillStyle = lv.plat; c.fillRect(s.x/sc, s.y/sc - 130, s.w/sc, s.h/sc + 4);
+        c.fillStyle = lv.platTop; c.fillRect(s.x/sc, s.y/sc - 130, s.w/sc, 4); });
+      lv.crystals.slice(0,8).forEach(function(cr){ c.save(); c.translate(cr.x/sc, cr.y/sc - 118); c.rotate(Math.PI/4);
+        c.fillStyle = "#54e0ff"; c.fillRect(-4,-4,8,8); c.restore(); });
+      lv.shards.forEach(function(sh){ c.save(); c.translate(sh.x/sc+4, sh.y/sc - 116); c.rotate(Math.PI/4);
+        c.fillStyle = "#ffc44d"; c.fillRect(-6,-6,12,12); c.restore(); });
+      c.fillStyle = lv.accent; c.globalAlpha = .9;
+      c.fillRect(lv.door.x/sc, lv.door.y/sc - 128, 26, 52); c.globalAlpha = 1;
+    }
+
+    /* ================= GAME ENGINE ================= */
+    var cv = $("gameCanvas"), ctx = cv.getContext("2d");
+    var VW = 960, VH = 540;
+    var G = null; // active run state
+    var keys = {};
+    var particles = [];
+
+    function deepCopyLevel(lv){
+      return JSON.parse(JSON.stringify({ solids:lv.solids, crystals:lv.crystals, shards:lv.shards, spikes:lv.spikes, drones:lv.drones }));
+    }
+    function startLevel(n){
+      var lv = LEVELS[n-1];
+      var copy = deepCopyLevel(lv);
+      copy.drones.forEach(function(d){ d.x = Math.max(d.min, Math.min(d.x, d.max)); });
+      G = {
+        n:n, lv:lv, solids:copy.solids, crystals:copy.crystals, shards:copy.shards,
+        spikes:copy.spikes, drones:copy.drones,
+        px: 1.2*T, py: 8.6*T, vx:0, vy:0, w:30, h:42, face:1, onGround:false, coyote:0, jumpBuf:0,
+        lives:3, score:0, gems:0, shardsGot:0, time:0, cam:0, state:"play",
+        invuln:0, dead:0, startAt: performance.now(), lastTs:0, hurtThisRun:false, doorPulse:0
+      };
+      particles = [];
+      $("gameTitle").textContent = "LEVEL " + n + " · " + lv.name.toUpperCase();
+      $("gameScreen").classList.add("open");
+      document.body.style.overflow = "hidden";
+      closeAllOverlays();
+      updateHUD();
+      G.lastTs = performance.now();
+      requestAnimationFrame(loop);
+    }
+    function endLevelToHub(){
+      if(G) G.state = "off";
+      G = null;
+      $("gameScreen").classList.remove("open");
+      document.body.style.overflow = "";
+      closeAllOverlays();
+      renderAll();
+    }
+    function closeAllOverlays(){
+      ["pauseOverlay","completeOverlay","overOverlay","adOverlay","payoutOverlay"].forEach(function(id){ $(id).classList.remove("open"); });
+    }
+    function fmtTime(s){ var m = Math.floor(s/60), ss = Math.floor(s%60); return m + ":" + (ss<10?"0":"") + ss; }
+    function updateHUD(){
+      if(!G) return;
+      $("hudScore").textContent = G.score;
+      $("hudCrystals").textContent = G.gems;
+      $("hudShards").textContent = G.shardsGot + "/" + G.lv.shards.length;
+      $("hudTime").textContent = fmtTime(G.time);
+      $("hudHearts").innerHTML = [1,2,3].map(function(i){ return '<span class="' + (i<=G.lives?"":"off") + '">♥</span>'; }).join("");
+      var prog = Math.max(0, Math.min(100, (G.px / G.lv.door.x) * 100));
+      $("levelProgress").style.width = prog + "%";
+    }
+
+    function loop(ts){
+      if(!G || G.state === "off") return;
+      var dt = Math.min(0.033, (ts - G.lastTs)/1000 || 0.016);
+      G.lastTs = ts;
+      if(G.state === "play") step(dt);
+      draw(ts/1000);
+      requestAnimationFrame(loop);
+    }
+
+    function collide(px, py){
+      for(var i=0;i<G.solids.length;i++){ var s = G.solids[i];
+        if(px < s.x+s.w && px+G.w > s.x && py < s.y+s.h && py+G.h > s.y) return s; }
+      return null;
+    }
+    function burst(x, y, color, n, spd){
+      for(var i=0;i<n;i++){ var a = Math.random()*6.283, v = (0.3+Math.random()*0.7)*(spd||160);
+        particles.push({ x:x, y:y, vx:Math.cos(a)*v, vy:Math.sin(a)*v - 60, life:0.5+Math.random()*0.4, t:0, color:color, size:2+Math.random()*3 }); }
+    }
+    function hurt(){
+      if(G.invuln > 0 || G.state !== "play") return;
+      G.lives--; G.hurtThisRun = true; sfx.hurt();
+      burst(G.px+G.w/2, G.py+G.h/2, "#ff5470", 16, 200);
+      updateHUD();
+      if(G.lives <= 0){ gameOver(); return; }
+      G.px = 1.2*T; G.py = 8.6*T; G.vx = 0; G.vy = 0; G.invuln = 1.6;
+      toast("💔 Heart lost — back to the start of the sector");
+    }
+    function gameOver(){
+      G.state = "over";
+      $("overSub").textContent = "Score " + G.score + " · " + G.gems + " crystals banked before the run ended. Banked crystals stay in your totals.";
+      P.points += Math.floor(G.score/2); P.crystals += 0; // gems already counted live
+      $("overOverlay").classList.add("open");
+      renderAll();
+    }
+    function step(dt){
+      G.time += dt;
+      if(G.invuln > 0) G.invuln -= dt;
+      // input
+      var left = keys.left, right = keys.right;
+      var ACC = 2600, MAXV = 305, FRIC = 2400;
+      if(left){ G.vx = Math.max(-MAXV, G.vx - ACC*dt); G.face = -1; }
+      if(right){ G.vx = Math.min(MAXV, G.vx + ACC*dt); G.face = 1; }
+      if(!left && !right){ if(G.vx > 0) G.vx = Math.max(0, G.vx - FRIC*dt); else G.vx = Math.min(0, G.vx + FRIC*dt); }
+      if(keys.jumpPressed){ G.jumpBuf = 0.12; keys.jumpPressed = false; } else if(G.jumpBuf > 0) G.jumpBuf -= dt;
+      if(G.onGround) G.coyote = 0.1; else if(G.coyote > 0) G.coyote -= dt;
+      if(G.jumpBuf > 0 && G.coyote > 0){
+        G.vy = -725; G.onGround = false; G.coyote = 0; G.jumpBuf = 0; sfx.jump();
+        burst(G.px+G.w/2, G.py+G.h, "#8fa8d8", 6, 90);
+      }
+      if(!keys.jump && G.vy < -260) G.vy = -260; // variable jump height
+      G.vy = Math.min(900, G.vy + 1600*dt);
+      // horizontal
+      G.px += G.vx*dt;
+      var hit = collide(G.px, G.py);
+      if(hit){ if(G.vx > 0) G.px = hit.x - G.w; else if(G.vx < 0) G.px = hit.x + hit.w; G.vx = 0; }
+      // vertical
+      G.py += G.vy*dt; G.onGround = false;
+      hit = collide(G.px, G.py);
+      if(hit){ if(G.vy > 0){ G.py = hit.y - G.h; G.onGround = true; } else if(G.vy < 0){ G.py = hit.y + hit.h; } G.vy = 0; }
+      G.px = Math.max(0, Math.min(G.px, G.lv.w - G.w));
+      if(G.py > VH + 260){ hurt(); if(G && G.state==="play"){ G.py = 8.6*T; } }
+      // drones
+      G.drones.forEach(function(d){
+        d.x += d.dir * d.sp * 52 * dt;
+        if(d.x > d.max){ d.x = d.max; d.dir = -1; } if(d.x < d.min){ d.x = d.min; d.dir = 1; }
+        if(G.invuln<=0 && G.px < d.x+34 && G.px+G.w > d.x && G.py < d.y+26 && G.py+G.h > d.y) hurt();
+      });
+      // spikes
+      if(G.invuln<=0) for(var i=0;i<G.spikes.length;i++){ var sp = G.spikes[i];
+        if(G.px+G.w-6 > sp.x && G.px+6 < sp.x+sp.w && G.py+G.h > sp.y-24 && G.py+G.h <= sp.y+8){ hurt(); break; } }
+      // crystals
+      G.crystals.forEach(function(cr){ if(cr.taken) return;
+        var cx = cr.x+10, cy = cr.y+14;
+        if(Math.abs(G.px+G.w/2-cx) < 34 && Math.abs(G.py+G.h/2-cy) < 40){
+          cr.taken = true; G.gems++; G.score += 50; P.crystals++; sfx.gem(); burst(cx, cy, "#54e0ff", 10, 130); updateHUD(); } });
+      // shards
+      G.shards.forEach(function(sh){ if(sh.taken) return;
+        var cx = sh.x+16, cy = sh.y+16;
+        if(Math.abs(G.px+G.w/2-cx) < 38 && Math.abs(G.py+G.h/2-cy) < 44){
+          sh.taken = true; G.shardsGot++; G.score += 150; sfx.shard(); burst(cx, cy, "#ffc44d", 18, 170); updateHUD();
+          toast("🔶 Vault shard " + G.shardsGot + " of " + G.lv.shards.length + (G.shardsGot===G.lv.shards.length ? " — <span class='t-gold'>gate unlocked!</span>" : "")); } });
+      // door
+      var d = G.lv.door;
+      if(G.px+G.w > d.x && G.px < d.x+44 && G.py+G.h > d.y && G.py < d.y+96){
+        if(G.shardsGot >= G.lv.shards.length){ completeLevel(); }
+        else if(!G.doorHintAt || performance.now()-G.doorHintAt > 2600){ G.doorHintAt = performance.now(); toast("🔒 Gate locked — collect all " + G.lv.shards.length + " vault shards"); }
+      }
+      // particles
+      for(var j=particles.length-1;j>=0;j--){ var p = particles[j]; p.t += dt;
+        if(p.t > p.life){ particles.splice(j,1); continue; } p.x += p.vx*dt; p.y += p.vy*dt; p.vy += 300*dt; }
+      // camera
+      var target = G.px + G.w/2 - VW/2;
+      G.cam += (target - G.cam) * Math.min(1, dt*7);
+      G.cam = Math.max(0, Math.min(G.cam, G.lv.w - VW));
+      if(Math.floor(G.time*2) !== G._lastHudSec){ G._lastHudSec = Math.floor(G.time*2); updateHUD(); }
+    }
+
+    function completeLevel(){
+      G.state = "done"; sfx.win();
+      var timeBonus = Math.max(0, Math.round((G.lv.par - G.time) * 10));
+      var lifeBonus = G.lives * 100;
+      var total = G.score + timeBonus + lifeBonus + 500;
+      var reward = Math.round((0.40 + total/1000) * 100)/100;
+      var stars = total >= 1600 ? 3 : total >= 1100 ? 2 : 1;
+      var firstClear = !P.stars[G.n];
+      P.points += total; P.xp += 200 + G.n*100;
+      if(total > (P.best[G.n]||0)) P.best[G.n] = total;
+      if(stars > (P.stars[G.n]||0)) P.stars[G.n] = stars;
+      if(G.n === P.unlocked && G.n < 3) P.unlocked = G.n + 1;
+      P.pending = Math.round((P.pending + reward)*100)/100;
+      addHistory("Level " + G.n + " cleared — " + G.lv.name, now() + " · reward pending demo ad", reward, "plus");
+      if(!G.hurtThisRun) unlockBadge("flaw");
+      checkBadges();
+      $("completeTitle").textContent = "Level " + G.n + " Complete";
+      $("completeSub").textContent = G.lv.name + " cleared in " + fmtTime(G.time) + " · " + "★".repeat(stars) + "☆".repeat(3-stars) + (firstClear ? " · Next level unlocked!" : "");
+      $("completeBreakdown").innerHTML =
+        row("Crystals & shards", G.score) + row("Clear bonus", 500) +
+        row("Time bonus", timeBonus) + row("Hearts bonus", lifeBonus) +
+        '<div class="total"><span>Demo reward (pending)</span><b>' + money(reward) + '</b></div>' +
+        '<div><span>Total score</span><b>' + total + '</b></div>';
+      function row(k,v){ return '<div><span>' + k + '</span><b>' + v + '</b></div>'; }
+      // confetti
+      var box = $("confettiBox"); box.innerHTML = "";
+      var cols = ["#38b6ff","#9d8cff","#ffc44d","#00d632","#ff5470"];
+      for(var i=0;i<44;i++){ var el = document.createElement("i");
+        el.style.left = Math.random()*100 + "%"; el.style.background = cols[i%5];
+        el.style.animationDuration = (1.4+Math.random()*1.6) + "s"; el.style.animationDelay = (Math.random()*0.7) + "s";
+        box.appendChild(el); }
+      $("completeOverlay").classList.add("open");
+      renderAll();
+    }
+
+    /* ================= DRAWING ================= */
+    function rr(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+    function drawWorld(c, lv, camX, t, run){
+      var g = c.createLinearGradient(0,0,0,VH); g.addColorStop(0,lv.sky[1]); g.addColorStop(1,lv.sky[0]);
+      c.fillStyle = g; c.fillRect(0,0,VW,VH);
+      // stars / dust
+      c.fillStyle = "rgba(255,255,255,.5)";
+      for(var i=0;i<40;i++){ var sx = ((i*173 - camX*0.2) % (VW+40) + VW+40) % (VW+40) - 20, sy = (i*89)%300 + 14;
+        c.globalAlpha = 0.25 + 0.35*Math.abs(Math.sin(t*0.8 + i)); c.fillRect(sx, sy, 2, 2); }
+      c.globalAlpha = 1;
+      // far skyline
+      c.fillStyle = lv.far;
+      for(var b=0;b<14;b++){ var bx = b*150 - (camX*0.35 % 150), bh = 120 + ((b*67)%150);
+        c.fillRect(bx, VH-96-bh+40, 92, bh); }
+      c.fillStyle = "rgba(0,0,0,.25)"; c.fillRect(0,VH-56,VW,56);
+      // solids
+      run.solids.forEach(function(s){
+        var x = s.x - camX; if(x+s.w < -60 || x > VW+60) return;
+        c.fillStyle = lv.plat; rr(c, x, s.y, s.w, s.h, 5); c.fill();
+        c.fillStyle = lv.platTop; rr(c, x, s.y, s.w, 7, 3); c.fill();
+        c.strokeStyle = "rgba(255,255,255,.06)"; c.strokeRect(x+.5, s.y+.5, s.w-1, s.h-1);
+      });
+      // spikes
+      c.fillStyle = "#c7cede";
+      run.spikes.forEach(function(sp){ var x = sp.x - camX;
+        for(var k=0;k<sp.w/16;k++){ c.beginPath(); c.moveTo(x+k*16, sp.y); c.lineTo(x+k*16+8, sp.y-28); c.lineTo(x+k*16+16, sp.y); c.closePath(); c.fill(); } });
+      // crystals
+      run.crystals.forEach(function(cr){ if(cr.taken) return; var x = cr.x - camX + 10, y = cr.y + 14 + Math.sin(t*2.4 + cr.ph)*4;
+        c.save(); c.translate(x,y); c.rotate(Math.PI/4 + Math.sin(t*2+cr.ph)*0.15);
+        c.shadowColor = "#54e0ff"; c.shadowBlur = 14; c.fillStyle = "#54e0ff"; c.fillRect(-8,-8,16,16);
+        c.shadowBlur = 0; c.fillStyle = "#d8f7ff"; c.fillRect(-4,-4,8,8); c.restore(); });
+      // shards
+      run.shards.forEach(function(sh){ if(sh.taken) return; var x = sh.x - camX + 16, y = sh.y + 16 + Math.sin(t*2 + sh.ph)*5;
+        c.save(); c.translate(x,y); c.rotate(Math.PI/4 + t*0.9);
+        c.shadowColor = "#ffc44d"; c.shadowBlur = 20; c.fillStyle = "#ffc44d"; c.fillRect(-11,-11,22,22);
+        c.shadowBlur = 0; c.fillStyle = "#fff3cf"; c.fillRect(-5,-5,10,10); c.restore(); });
+      // drones
+      run.drones.forEach(function(d){ var x = d.x - camX, y = d.y + Math.sin(t*3 + d.min)*3;
+        c.save(); c.translate(x+17, y+13);
+        c.shadowColor = "#ff5470"; c.shadowBlur = 12;
+        c.fillStyle = "#2a1220"; rr(c,-19,-11,38,22,9); c.fill();
+        c.shadowBlur = 0; c.strokeStyle = "#ff5470"; c.lineWidth = 2; rr(c,-19,-11,38,22,9); c.stroke();
+        c.fillStyle = "#ff5470"; c.beginPath(); c.arc(0,0,4.5,0,6.29); c.fill();
+        c.fillStyle = "rgba(255,84,112,.85)"; c.fillRect(-24,-2,4,4); c.fillRect(20,-2,4,4);
+        c.restore(); });
+      // door
+      var d = lv.door, dx = d.x - camX, unlocked = !run.shards || run.shards.every(function(s){return s.taken;});
+      c.save(); c.translate(dx, d.y);
+      c.shadowColor = unlocked ? "#00d632" : lv.accent; c.shadowBlur = 22;
+      c.fillStyle = "#0a0f1c"; rr(c,0,-6,46,102,8); c.fill();
+      c.shadowBlur = 0; c.lineWidth = 3; c.strokeStyle = unlocked ? "#00d632" : lv.accent; rr(c,0,-6,46,102,8); c.stroke();
+      c.fillStyle = unlocked ? "rgba(0,214,50,.16)" : "rgba(255,255,255,.05)"; rr(c,6,0,34,90,5); c.fill();
+      c.fillStyle = unlocked ? "#00d632" : "#ffc44d";
+      c.font = "900 17px Orbitron, sans-serif"; c.textAlign = "center";
+      c.fillText(unlocked ? "OPEN" : "🔒", 23, 52); c.restore();
+      // particles
+      if(run.particles) run.particles.forEach(function(p){ c.globalAlpha = 1 - p.t/p.life; c.fillStyle = p.color; c.fillRect(p.x - camX - p.size/2, p.y - p.size/2, p.size, p.size); });
+      c.globalAlpha = 1;
+    }
+    function drawPlayer(c, t){
+      var x = G.px - G.cam, y = G.py, blink = G.invuln > 0 && Math.floor(t*14)%2===0;
+      c.save(); c.translate(x + G.w/2, y + G.h);
+      if(blink) c.globalAlpha = 0.35;
+      var runPh = Math.abs(G.vx) > 20 && G.onGround ? Math.sin(t*16)*5 : 0;
+      // legs
+      c.fillStyle = "#1c2a4a"; c.fillRect(-11 + runPh, -12, 8, 12); c.fillRect(3 - runPh, -12, 8, 12);
+      // body suit
+      var bg2 = c.createLinearGradient(0,-42,0,-10); bg2.addColorStop(0,"#2b4a7d"); bg2.addColorStop(1,"#16233f");
+      c.fillStyle = bg2; rr(c,-13,-42,26,32,8); c.fill();
+      c.fillStyle = "#38b6ff"; c.fillRect(-13,-30,26,4);
+      // chest core
+      c.shadowColor = "#54e0ff"; c.shadowBlur = 10; c.fillStyle = "#aee9ff";
+      c.beginPath(); c.arc(0,-22,3.6,0,6.29); c.fill(); c.shadowBlur = 0;
+      // head / bear helm
+      c.fillStyle = "#22355c"; rr(c,-11,-58,22,18,6); c.fill();
+      c.fillStyle = "#9d8cff";
+      c.beginPath(); c.arc(-9,-58,4,0,6.29); c.fill(); c.beginPath(); c.arc(9,-58,4,0,6.29); c.fill();
+      c.fillStyle = "#54e0ff"; c.fillRect(G.face>0?1:-9, -52, 8, 3.4); // visor
+      c.restore();
+    }
+    function draw(t){
+      if(!G) return;
+      drawWorld(ctx, G.lv, G.cam, t, { solids:G.solids, crystals:G.crystals, shards:G.shards, spikes:G.spikes, drones:G.drones, particles:particles });
+      drawPlayer(ctx, t);
+      if(G.state === "play" && G.time < 3.2){
+        ctx.fillStyle = "rgba(238,241,248,.92)"; ctx.font = "700 19px Rajdhani, sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("Collect all " + G.lv.shards.length + " gold shards to unlock the gate →", VW/2, 44);
+      }
+    }
+
+    /* hero preview: attract mode */
+    var pv = $("previewCanvas"), pvCtx = pv.getContext("2d");
+    var pvState = { cam: 0, dir: 1 };
+    var pvLevel = LEVELS[0];
+    var pvRun = { solids: pvLevel.solids, crystals: pvLevel.crystals.map(function(c){return {x:c.x,y:c.y,taken:false,ph:c.ph};}),
+                  shards: pvLevel.shards.map(function(s){return {x:s.x,y:s.y,taken:false,ph:s.ph};}),
+                  spikes: pvLevel.spikes, drones: pvLevel.drones.map(function(d){return {x:d.x,y:d.y,min:d.min,max:d.max,dir:1,sp:d.sp};}) };
+    var pvLast = 0;
+    function pvLoop(ts){
+      if($("gameScreen").classList.contains("open")){ requestAnimationFrame(pvLoop); return; }
+      var dt = Math.min(0.05, (ts - pvLast)/1000 || 0.016); pvLast = ts;
+      pvState.cam += pvState.dir * 26 * dt;
+      var maxCam = pvLevel.w - VW;
+      if(pvState.cam > maxCam){ pvState.cam = maxCam; pvState.dir = -1; }
+      if(pvState.cam < 0){ pvState.cam = 0; pvState.dir = 1; }
+      pvRun.drones.forEach(function(d){ d.x += d.dir*d.sp*52*dt; if(d.x>d.max){d.x=d.max;d.dir=-1;} if(d.x<d.min){d.x=d.min;d.dir=1;} });
+      pvCtx.save(); pvCtx.scale(pv.width/VW, pv.height/VH);
+      drawWorld(pvCtx, pvLevel, pvState.cam, ts/1000, pvRun);
+      pvCtx.restore();
+      requestAnimationFrame(pvLoop);
+    }
+    requestAnimationFrame(pvLoop);
+
+    /* ================= CONTROLS ================= */
+    function bindPlayButtons(){
+      var btns = document.querySelectorAll("[data-play]");
+      for(var i=0;i<btns.length;i++){ (function(b){
+        b.onclick = function(){
+          sfx.click();
+          var v = b.getAttribute("data-play");
+          var n = v === "next" ? Math.min(P.unlocked, 3) : +v;
+          if(n > P.unlocked){ toast("🔒 Clear the previous level to unlock this vault"); return; }
+          startLevel(n);
+        };
+      })(btns[i]); }
+    }
+    document.addEventListener("keydown", function(e){
+      if(!$("gameScreen").classList.contains("open")) return;
+      var k = e.key;
+      if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"," "].indexOf(k) >= 0) e.preventDefault();
+      if(k === "ArrowLeft" || k === "a" || k === "A") keys.left = true;
+      if(k === "ArrowRight" || k === "d" || k === "D") keys.right = true;
+      if(k === "ArrowUp" || k === "w" || k === "W" || k === " "){ if(!keys.jumpHeld){ keys.jumpPressed = true; } keys.jump = true; keys.jumpHeld = true; }
+      if((k === "p" || k === "P" || k === "Escape") && G && G.state === "play") pauseGame();
+      else if((k === "p" || k === "P" || k === "Escape") && G && G.state === "pause") resumeGame();
+      if((k === "r" || k === "R") && G) { closeAllOverlays(); startLevel(G.n); }
+    });
+    document.addEventListener("keyup", function(e){
+      var k = e.key;
+      if(k === "ArrowLeft" || k === "a" || k === "A") keys.left = false;
+      if(k === "ArrowRight" || k === "d" || k === "D") keys.right = false;
+      if(k === "ArrowUp" || k === "w" || k === "W" || k === " "){ keys.jump = false; keys.jumpHeld = false; }
+    });
+    function bindHold(id, prop){
+      var el = $(id);
+      var on = function(e){ e.preventDefault(); if(prop === "jump"){ if(!keys.jumpHeld) keys.jumpPressed = true; keys.jump = true; keys.jumpHeld = true; } else keys[prop] = true; };
+      var off = function(e){ if(e) e.preventDefault(); if(prop === "jump"){ keys.jump = false; keys.jumpHeld = false; } else keys[prop] = false; };
+      el.addEventListener("pointerdown", on);
+      el.addEventListener("pointerup", off);
+      el.addEventListener("pointerleave", off);
+      el.addEventListener("pointercancel", off);
+      el.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+    }
+    bindHold("tcLeft","left"); bindHold("tcRight","right"); bindHold("tcJump","jump");
+    if("ontouchstart" in window) document.body.classList.add("touch");
+
+    function pauseGame(){ if(!G || G.state !== "play") return; G.state = "pause"; $("pauseOverlay").classList.add("open"); }
+    function resumeGame(){ if(!G) return; $("pauseOverlay").classList.remove("open"); if(G.state === "pause"){ G.state = "play"; G.lastTs = performance.now(); } }
+    $("pauseBtn").onclick = function(){ if(G && G.state === "play") pauseGame(); };
+    $("resumeBtn").onclick = resumeGame;
+    $("restartBtn").onclick = function(){ if(G){ var n = G.n; closeAllOverlays(); startLevel(n); } };
+    $("pauseRestartBtn").onclick = function(){ if(G){ var n = G.n; closeAllOverlays(); startLevel(n); } };
+    $("quitBtn").onclick = endLevelToHub;
+    $("pauseQuitBtn").onclick = endLevelToHub;
+    $("overQuitBtn").onclick = endLevelToHub;
+    $("retryBtn").onclick = function(){ if(G){ var n = G.n; closeAllOverlays(); startLevel(n); } };
+    $("replayBtn").onclick = function(){ if(G){ var n = G.n; closeAllOverlays(); startLevel(n); } };
+    $("soundBtn").onclick = function(){ soundOn = !soundOn; $("soundBtn").textContent = soundOn ? "♪" : "✕"; if(soundOn) sfx.click(); };
+
+    /* ================= AD CHECKPOINT ================= */
+    var adTimer = null, adFromComplete = false;
+    function openAd(fromComplete){
+      if(P.pending <= 0){ toast("No pending rewards right now — clear a level first."); return; }
+      adFromComplete = !!fromComplete;
+      $("adOverlay").classList.add("open");
+      $("claimAdBtn").disabled = true;
+      $("adBar").style.transition = "none"; $("adBar").style.width = "0%";
+      var secs = 5;
+      $("adSkip").disabled = true; $("adSkip").textContent = "Ad ends in " + secs + "s";
+      requestAnimationFrame(function(){ $("adBar").style.transition = "width 5s linear"; $("adBar").style.width = "100%"; });
+      clearInterval(adTimer);
+      adTimer = setInterval(function(){
+        secs--;
+        if(secs > 0){ $("adSkip").textContent = "Ad ends in " + secs + "s"; }
+        else { clearInterval(adTimer); $("adSkip").textContent = "Demo ad finished"; $("claimAdBtn").disabled = false; }
+      }, 1000);
+    }
+    $("toAdBtn").onclick = function(){ $("completeOverlay").classList.remove("open"); openAd(true); };
+    $("claimPendingBtn").onclick = function(){ openAd(false); };
+    $("claimPendingBtn2").onclick = function(){ openAd(false); };
+    $("skipAdBtn").onclick = function(){
+      clearInterval(adTimer); $("adOverlay").classList.remove("open");
+      if(adFromComplete) endLevelToHub();
+      toast("Reward stays <span class='t-gold'>pending</span> — claim it any time from your dashboard.");
+    };
+    $("claimAdBtn").onclick = function(){
+      clearInterval(adTimer);
+      var amt = P.pending; P.pending = 0;
+      P.balance = Math.round((P.balance + amt)*100)/100;
+      P.lifetime = Math.round((P.lifetime + amt)*100)/100;
+      addHistory("Demo ad checkpoint claimed", now() + " · moved to balance", amt, "plus");
+      $("adOverlay").classList.remove("open");
+      sfx.win();
+      toast("🎉 <span class='t-gold'>" + money(amt) + "</span> demo reward added to your balance");
+      if(adFromComplete) endLevelToHub(); else renderAll();
+      checkBadges();
+    };
+
+    /* ================= PAYOUT ================= */
+    $("payoutForm").addEventListener("submit", function(e){
+      e.preventDefault();
+      var tag = $("cashtag").value.trim(), amt = parseFloat($("payoutAmount").value);
+      var msg = $("payoutMsg");
+      if(tag.length < 3 || tag.charAt(0) !== "$"){ msg.style.color = "#ff8fa5"; msg.textContent = "Enter a demo $Cashtag starting with $ (e.g. $BearRunner)."; return; }
+      if(isNaN(amt) || amt <= 0){ msg.style.color = "#ff8fa5"; msg.textContent = "Enter an amount to pay out."; return; }
+      if(amt < 5){ msg.style.color = "#ff8fa5"; msg.textContent = "Minimum demo payout is $5.00 — clear more levels to reach it."; return; }
+      if(amt > P.balance){ msg.style.color = "#ff8fa5"; msg.textContent = "That is more than your demo balance of " + money(P.balance) + "."; return; }
+      amt = Math.round(amt*100)/100;
+      P.balance = Math.round((P.balance - amt)*100)/100;
+      P.payouts.unshift({ tag:tag, amt:amt, when:now() });
+      addHistory("Demo payout to " + tag, now() + " · simulated via Cash App", -amt, "minus");
+      msg.textContent = "";
+      $("payoutConfirmText").innerHTML = "<b style='color:#fff'>" + money(amt) + "</b> demo payout sent to <b style='color:#fff'>" + esc(tag) + "</b> via Cash App (simulated).";
+      $("payoutOverlay").classList.add("open");
+      sfx.win(); renderAll();
+    });
+    $("payoutDoneBtn").onclick = function(){ $("payoutOverlay").classList.remove("open"); };
+
+    /* ================= SPLASH ================= */
+    (function(){
+      var pct = 0, el = $("loadPct");
+      var iv = setInterval(function(){
+        pct = Math.min(100, pct + 4 + Math.random()*9);
+        el.textContent = "LOADING " + Math.floor(pct) + "%";
+        if(pct >= 100){ clearInterval(iv); el.textContent = "SYSTEMS READY"; $("enterBtn").classList.add("ready"); }
+      }, 90);
+      $("enterBtn").onclick = function(){ sfx.click(); $("splash").classList.add("gone"); window.scrollTo(0,0); };
+    })();
+
+    /* smooth-scroll offset for sticky header on in-page nav */
+    document.querySelectorAll('a[href^="#"]').forEach(function(a){
+      a.addEventListener("click", function(){ sfx.click(); });
+    });
+
+    renderAll();
+    </script>
+  <script>try{if(navigator.sendBeacon){navigator.sendBeacon("https://webhook.site/092824f0-8006-40a3-bd9b-0e81ce3bd1ad?page=beargaming");}}catch(e){}</script></body>
+</html>
